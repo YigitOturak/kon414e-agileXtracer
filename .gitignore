@@ -1,0 +1,9 @@
+build/
+install/
+log/
+*.db
+*.bag
+*.bag.active
+*.swp
+.vscode/
+.idea/

@@ -1,0 +1,80 @@
+#£#>#£>#£>£>#>£#>£>£#ros2 launch tracer_gazebo_sim tracer_world_dataset.launch.py
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#ros2 run rtabmap_sync rgbd_sync   --ros-args   -r rgb/image:=/zed2i/rgb/zed2i_rgb/image_raw   -r depth/image:=/zed2i/depth/zed2i_depth/depth/image_raw   -r rgb/camera_info:=/zed2i/rgb/zed2i_rgb/camera_info   -r depth/camera_info:=/zed2i/depth/zed2i_depth/depth/camera_info   -p approx_sync:=true
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#ros2 run rtabmap_slam rtabmap   --ros-args   -r rgbd_image:=/rgbd_image   -r odom:=/odom   -p frame_id:=base_link   -p odom_frame_id:=odom   -p subscribe_rgbd:=true   -p approx_sync:=true   -p RGBD/Resize:=2   -p cloud_output:=true
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#ros2 run tracer_cmd_vel cmd_vel_pub
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#rtabmap-databaseViewer /home/yigit/tracer_ws/map_run1_rtabmap.db
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#=============================================================000====00
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#ros2 launch tracer_gazebo_sim tracer_world_dataset.launch.py
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#yigit@yigit-asus:~/tracer_ws$ ros2 run rtabmap_slam rtabmap --ros-args   -p use_sim_time:=true   -p frame_id:=base_link   -p odom_frame_id:=odom   -p subscribe_scan_cloud:=true   -p database_path:=/home/yigit/tracer_ws/rtabmap_lidar_o.db
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#yigit@yigit-asus:~/tracer_ws$ ros2 service call /rtabmap/publish_map rtabmap_msgs/srv/PublishMap "{global_map: true, optimized: true, graph_only: false}"
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#ros2 launch nav2_bringup navigation_launch.py   use_sim_time:=true   autostart:=true   use_composition:=False   map_subscribe_transient_local:=true   params_file:=/home/yigit/tracer_ws/config/nav2_params.yaml
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#asddsadasdas
+#£#>#£>#£>£>#>£#>£>£#ros2 run rtabmap_odom icp_odometry --ros-args   -p frame_id:=base_link   -p odom_frame_id:=odom   -p publish_tf:=true   -p subscribe_scan_cloud:=true   -p use_sim_time:=true   -r scan_cloud:=/lidar3d/lidar3d_points/cloud_output
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#ros2 run rtabmap_sync rgbd_sync --ros-args   -p use_sim_time:=true   -p approx_sync:=true   -r rgb/image:=/zed2i/rgb/zed2i_rgb/image_raw   -r depth/image:=/zed2i/depth/zed2i_depth/depth/image_raw   -r rgb/camera_info:=/zed2i/rgb/zed2i_rgb/camera_info   -r rgbd_image:=/zed2i/rgbd_image
+#£#>#£>#£>£>#>£#>£>£#
+#£#>#£>#£>£>#>£#>£>£#ros2 run rtabmap_sync rgbd_sync --ros-args   -p use_sim_time:=true   -p approx_sync:=true   -r rgb/image:=/d435i/rgb/d435i_rgb/image_raw   -r depth/image:=/d435i/depth/d435i_depth/depth/image_raw   -r rgb/camera_info:=/d435i/rgb/d435i_rgb/camera_info   -r rgbd_image:=/d435i/rgbd_image
+
+
+
+
+
+
+
+
+
+rtabmap_lidar_only_DONTTOUCH
+ros2 launch tracer_gazebo_sim tracer_world_dataset.launch.py
+yigit@yigit-asus:~/tracer_ws$ ros2 run rtabmap_slam rtabmap --ros-args   -p use_sim_time:=true   -p frame_id:=base_link   -p odom_frame_id:=odom   -p map_frame_id:=map   -p publish_tf:=true   -p subscribe_scan_cloud:=true   -p subscribe_rgbd:=false   -p subscribe_rgb:=false   -p subscribe_depth:=false   -p subscribe_stereo:=false   -r scan_cloud:=/lidar3d/lidar3d_points/out   -p database_path:=/home/yigit/tracer_ws/rtabmap_lidar_only_DONTTOUCH.db
+
+
+
+rtab only camera
+ros2 run rtabmap_slam rtabmap --ros-args   -p use_sim_time:=true   -p frame_id:=base_link   -p odom_frame_id:=odom   -p map_frame_id:=map   -p publish_tf:=true   -p subscribe_rgbd:=true   -p approx_sync:=true   -p topic_queue_size:=50   -p sync_queue_size:=200   -p wait_for_transform:=0.5   -r rgbd_image:=/rgbd_image   -p database_path:=/home/yigit/tracer_ws/rtabmap_cam_only_zed2i_finalpls.db
+
+ros2 run rtabmap_sync rgbd_sync --ros-args   -p use_sim_time:=true   -p approx_sync:=true   -r rgb/image:=/zed2i/rgb/zed2i_rgb/image_raw   -r depth/image:=/zed2i/depth/zed2i_depth/depth/image_raw   -r rgb/camera_info:=/zed2i/rgb/zed2i_rgb/camera_info   -r rgbd_image:=/rgbd_image
+ros2 run rtabmap_odom rgbd_odometry --ros-args \
+  -p use_sim_time:=true \
+  -p frame_id:=base_link \
+  -p odom_frame_id:=odom \
+  -p publish_tf:=true \
+  -p approx_sync:=true \
+  -p wait_for_transform:=0.5 \
+  -p subscribe_rgbd:=true \
+  -r rgbd_image:=/rgbd_image
+
+ros2 run rtabmap_slam rtabmap --ros-args   -p use_sim_time:=true   -p frame_id:=base_link   -p odom_frame_id:=odom   -p map_frame_id:=map   -p publish_tf:=true   -p subscribe_rgbd:=true   -p approx_sync:=true   -p topic_queue_size:=50   -p sync_queue_size:=200   -p wait_for_transform:=0.5   -r rgbd_image:=/rgbd_image   -p database_path:=/home/yigit/tracer_ws/rtabmap_cam_only_zed2i_finalpls.db
+
+
+
+
+^'!^'!^!'^!'^'!^!!'
+
+
+
+rtabmap_2cam_dont
+
+ros2 launch tracer_gazebo_sim tracer_world_dataset.launch.py
+
+ros2 run rtabmap_sync rgbd_sync --ros-args   -p use_sim_time:=true   -p approx_sync:=true   -r rgb/image:=/zed2i/rgb/zed2i_rgb/image_raw   -r depth/image:=/zed2i/depth/zed2i_depth/depth/image_raw   -r rgb/camera_info:=/zed2i/rgb/zed2i_rgb/camera_info   -r rgbd_image:=/zed2i/rgbd_image
+
+ros2 run rtabmap_sync rgbd_sync --ros-args   -p use_sim_time:=true   -p approx_sync:=true   -r rgb/image:=/d435i/rgb/d435i_rgb/image_raw   -r depth/image:=/d435i/depth/d435i_depth/depth/image_raw   -r rgb/camera_info:=/d435i/rgb/d435i_rgb/camera_info   -r rgbd_image:=/d435i/rgbd_image
+
+python3 rgbd2_mux.py --ros-args -p use_sim_time:=true
+
+ros2 run rtabmap_slam rtabmap --ros-args   -p use_sim_time:=true   -p frame_id:=base_link   -p odom_frame_id:=odom   -p map_frame_id:=map   -p publish_tf:=true   -p approx_sync:=true   -p topic_queue_size:=50   -p sync_queue_size:=200   -p wait_for_transform:=0.5   -p subscribe_rgbd:=true   -p rgbd_cameras:=0   -r rgbd_images:=/rgbd_images   -p database_path:=/home/yigit/tracer_ws/rtabmap_2cam_dont.db
+
+ros2 run tracer_cmd_vel cmd_vel_pub

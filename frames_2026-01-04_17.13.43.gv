@@ -1,0 +1,24 @@
+digraph G {
+"base_link" -> "d435i_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"odom" -> "base_link"[label=" Broadcaster: default_authority\nAverage rate: 29.633\nBuffer length: 4.522\nMost recent transform: 2399.582\nOldest transform: 2395.06\n"];
+"d435i_link" -> "d435i_optical_frame"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "inertial_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "lidar3d_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "zed2i_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"zed2i_link" -> "zed2i_optical_frame"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "right_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 29.631\nBuffer length: 4.556\nMost recent transform: 2399.616\nOldest transform: 2395.06\n"];
+"base_link" -> "left_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 29.631\nBuffer length: 4.556\nMost recent transform: 2399.616\nOldest transform: 2395.06\n"];
+"map" -> "odom"[label=" Broadcaster: default_authority\nAverage rate: 10.222\nBuffer length: 4.5\nMost recent transform: 2399.642\nOldest transform: 2395.142\n"];
+"base_link" -> "fl_castor_link"[label=" Broadcaster: default_authority\nAverage rate: 30.31\nBuffer length: 4.52\nMost recent transform: 2399.602\nOldest transform: 2395.082\n"];
+"fl_castor_link" -> "fl_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 30.31\nBuffer length: 4.52\nMost recent transform: 2399.602\nOldest transform: 2395.082\n"];
+"base_link" -> "fr_castor_link"[label=" Broadcaster: default_authority\nAverage rate: 30.31\nBuffer length: 4.52\nMost recent transform: 2399.602\nOldest transform: 2395.082\n"];
+"fr_castor_link" -> "fr_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 30.31\nBuffer length: 4.52\nMost recent transform: 2399.602\nOldest transform: 2395.082\n"];
+"base_link" -> "rl_castor_link"[label=" Broadcaster: default_authority\nAverage rate: 30.31\nBuffer length: 4.52\nMost recent transform: 2399.602\nOldest transform: 2395.082\n"];
+"rl_castor_link" -> "rl_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 30.31\nBuffer length: 4.52\nMost recent transform: 2399.602\nOldest transform: 2395.082\n"];
+"base_link" -> "rr_castor_link"[label=" Broadcaster: default_authority\nAverage rate: 30.31\nBuffer length: 4.52\nMost recent transform: 2399.602\nOldest transform: 2395.082\n"];
+"rr_castor_link" -> "rr_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 30.31\nBuffer length: 4.52\nMost recent transform: 2399.602\nOldest transform: 2395.082\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1767536023.8509152"[ shape=plaintext ] ;
+}->"map";
+}

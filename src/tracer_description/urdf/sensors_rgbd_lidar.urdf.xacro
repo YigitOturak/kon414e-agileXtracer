@@ -1,0 +1,345 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:macro name="tracer_sensors" params="parent_link">
+
+  <!-- ========== ZED 2i (RGB + depth) ========== -->
+  <link name="zed2i_link">
+    <!-- Kaba inertial; stabilite için küçük ama sıfır olmayan değerler -->
+    <inertial>
+      <mass value="0.5"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0"
+               iyy="0.001" iyz="0.0"
+               izz="0.001"/>
+    </inertial>
+
+    <!-- Görsel model: basit bir kutu -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <!-- ZED 2i’ye yakın boyutlar (yaklaşık) -->
+        <box size="0.03 0.17 0.04"/>
+      </geometry>
+      <material name="zed2i_grey">
+        <color rgba="0.3 0.3 0.3 1.0"/>
+      </material>
+    </visual>
+
+    <!-- Çarpışma gövdesi: aynı kutu -->
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.17 0.03 0.04"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="zed2i_joint" type="fixed">
+    <parent link="${parent_link}"/>
+    <child  link="zed2i_link"/>
+    <origin xyz="0.25 -0.15 0.03" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ZED optik frame (REP-103) -->
+  <link name="zed2i_optical_frame"/>
+  <joint name="zed2i_optical_joint" type="fixed">
+    <parent link="zed2i_link"/>
+    <child  link="zed2i_optical_frame"/>
+    <!-- +X ileri, +Y sol, +Z yukarı'dan; +Z ileri, +X sağ, +Y aşağı'ya dönüşüm -->
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
+  <gazebo reference="zed2i_link">
+
+    <!-- RGB camera (mapping için texture/feature kalitesi kritik) -->
+    <sensor name="zed2i_rgb" type="camera">
+      <!-- Stabilite için 30 yerine 15Hz: sync kaçırma/dropları azaltır -->
+      <update_rate>15</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <!-- RGB ve depth FOV aynı: RGBD odom için daha stabil -->
+        <horizontal_fov>1.3962634</horizontal_fov> <!-- ~80° -->
+        <image>
+          <width>640</width><height>480</height><format>R8G8B8</format>
+        </image>
+        <clip><near>0.05</near><far>50.0</far></clip>
+
+        <!-- Çok küçük noise: tamamen steril görüntü yerine daha gerçekçi feature davranışı -->
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.002</stddev>
+        </noise>
+      </camera>
+
+      <plugin name="zed2i_rgb_plugin" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>zed2i/rgb</namespace>
+          <!-- Gazebo publishes 'image' by default; remap to 'image_raw' -->
+          <remapping>image:=image_raw</remapping>
+          <remapping>camera_info:=camera_info</remapping>
+        </ros>
+
+        <!-- Topic path'ın senin kullanımına yakın kalması için camera_name açık -->
+        <camera_name>zed2i_rgb</camera_name>
+
+        <!-- Artık tanımlı optical frame -->
+        <frame_name>zed2i_optical_frame</frame_name>
+      </plugin>
+    </sensor>
+
+    <!-- Depth camera (asıl stabilite: doğru depth plugin + doğru clip) -->
+    <sensor name="zed2i_depth" type="depth">
+      <!-- 30Hz yerine 15Hz: RGBD sync/odom daha az bozulur -->
+      <update_rate>15</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <!-- RGB ile aynı FOV -->
+        <horizontal_fov>1.3962634</horizontal_fov> <!-- ~80° -->
+        <image>
+          <width>640</width><height>480</height>
+          <!-- Depth için R8G8B8 yazma: kaldırıldı -->
+        </image>
+
+        <!-- Depth görmüyor şikayeti için far artırıldı -->
+        <clip><near>0.10</near><far>40.0</far></clip>
+
+        <!-- Depth noise: çok küçük -->
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.003</stddev>
+        </noise>
+      </camera>
+
+      <!-- Depth için doğru plugin -->
+      <plugin name="zed2i_depth_plugin" filename="libgazebo_ros_depth_camera.so">
+        <ros>
+          <namespace>zed2i/depth</namespace>
+
+          <!-- Depth plugin genelde depth/image ve depth/camera_info yayınlar -->
+          <!-- Senin topic şeman ile uyumlu olsun diye remap açık -->
+          <remapping>depth/image:=depth/image_raw</remapping>
+          <remapping>depth/camera_info:=depth/camera_info</remapping>
+        </ros>
+
+        <camera_name>zed2i_depth</camera_name>
+
+        <!-- Derinlik için de aynı optical frame kullanılıyor -->
+        <frame_name>zed2i_optical_frame</frame_name>
+
+        <!-- Kamera-only mapping için pointcloud kapalı: gereksiz yük/senkron bozuyor -->
+        <pointCloud>false</pointCloud>
+        <pointCloudCutoff>0.10</pointCloudCutoff>
+      </plugin>
+    </sensor>
+
+  </gazebo>
+
+  <!-- ========== Intel RealSense D435i (RGB + depth) ========== -->
+  <link name="d435i_link">
+    <inertial>
+      <mass value="0.3"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.0005" ixy="0.0" ixz="0.0"
+               iyy="0.0005" iyz="0.0"
+               izz="0.0005"/>
+    </inertial>
+
+    <!-- D435i için biraz daha küçük kutu -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.09 0.025"/>
+      </geometry>
+      <material name="d435i_white">
+        <color rgba="0.9 0.9 0.9 1.0"/>
+      </material>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.09 0.025 0.025"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="d435i_joint" type="fixed">
+    <parent link="${parent_link}"/>
+    <child  link="d435i_link"/>
+    <origin xyz="0.25 0.15 0.03" rpy="0 0 0"/>
+  </joint>
+
+  <!-- D435 optik frame (RGB + depth) -->
+  <link name="d435i_optical_frame"/>
+  <joint name="d435i_optical_joint" type="fixed">
+    <parent link="d435i_link"/>
+    <child  link="d435i_optical_frame"/>
+    <!-- REP-103 optical kamera dönüşümü -->
+    <origin xyz="0 0 0" rpy="-1.5708 0 -1.5708"/>
+  </joint>
+
+  <gazebo reference="d435i_link">
+
+    <!-- RGB -->
+    <sensor name="d435i_rgb" type="camera">
+      <pose>0 0 0 0 0 0</pose>
+      <update_rate>15</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <!-- D435 için FOV'u da 80° yaparak depth ile uyumlu hale getiriyoruz -->
+        <horizontal_fov>1.3962634</horizontal_fov> <!-- ~80° -->
+        <image>
+          <width>640</width><height>480</height><format>R8G8B8</format>
+        </image>
+        <clip><near>0.05</near><far>50.0</far></clip>
+
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.002</stddev>
+        </noise>
+      </camera>
+
+      <plugin name="d435i_rgb_plugin" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>d435i/rgb</namespace>
+          <remapping>image:=image_raw</remapping>
+          <remapping>camera_info:=camera_info</remapping>
+        </ros>
+
+        <camera_name>d435i_rgb</camera_name>
+
+        <!-- Zaten kullandığın isim, artık gerçekten var -->
+        <frame_name>d435i_optical_frame</frame_name>
+      </plugin>
+    </sensor>
+
+    <!-- Depth -->
+    <sensor name="d435i_depth" type="depth">
+      <update_rate>15</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <!-- RGB ile aynı FOV -->
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>640</width><height>480</height>
+          <!-- Depth için R8G8B8 yazma: kaldırıldı -->
+        </image>
+
+        <!-- Derinlik az görüyor şikayeti için far artırıldı -->
+        <clip><near>0.10</near><far>40.0</far></clip>
+
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.003</stddev>
+        </noise>
+      </camera>
+
+      <plugin name="d435i_depth_plugin" filename="libgazebo_ros_depth_camera.so">
+        <ros>
+          <namespace>d435i/depth</namespace>
+          <remapping>depth/image:=depth/image_raw</remapping>
+          <remapping>depth/camera_info:=depth/camera_info</remapping>
+        </ros>
+
+        <camera_name>d435i_depth</camera_name>
+
+        <!-- Derinlik artık optical frame'de; RViz'de yükseklik/konum hatası düzelir -->
+        <frame_name>d435i_optical_frame</frame_name>
+
+        <!-- Kamera-only mapping için pointcloud kapalı -->
+        <pointCloud>false</pointCloud>
+        <pointCloudCutoff>0.10</pointCloudCutoff>
+      </plugin>
+    </sensor>
+
+  </gazebo>
+
+  <!-- ========== 3D LiDAR: 360° x 30°, 0.5°/0.5°, 40 m, 10 Hz ========== -->
+  <link name="lidar3d_link">
+    <inertial>
+      <mass value="0.8"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0"
+               iyy="0.001" iyz="0.0"
+               izz="0.001"/>
+    </inertial>
+
+    <!-- LiDAR için silindir gövde -->
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.06" length="0.08"/>
+      </geometry>
+      <material name="lidar_black">
+        <color rgba="0.1 0.1 0.1 1.0"/>
+      </material>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.06" length="0.08"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="lidar3d_joint" type="fixed">
+    <parent link="${parent_link}"/>
+    <child  link="lidar3d_link"/>
+    <origin xyz="0.0 0.0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="lidar3d_link">
+    <!-- CPU ray to avoid GPU/OGRE issues; switch to type="gpu_ray" if desired -->
+    <sensor name="lidar3d" type="gpu_ray">
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <ray>
+        <scan>
+          <!-- Horizontal: 360° with 0.5° resolution -> 720 samples -->
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.141592653589793</min_angle>
+            <max_angle> 3.141592653589793</max_angle>
+          </horizontal>
+          <!-- Vertical: 30° with 0.5° resolution -> 60 samples -->
+          <vertical>
+            <samples>60</samples>
+            <resolution>1</resolution>
+            <min_angle>0.0</min_angle> <!-- 0° -->
+            <max_angle>0.5217993877991494</max_angle>  <!-- +30° -->
+          </vertical>
+        </scan>
+        <range>
+          <min>0.10</min>
+          <max>40.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+
+      <!-- Publishing PointCloud2 via ROS 2 ray sensor plugin -->
+      <plugin name="lidar3d_points" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>lidar3d</namespace>
+          <remapping>points:=points</remapping>
+        </ros>
+        <frame_name>lidar3d_link</frame_name>
+        <output_type>sensor_msgs/PointCloud2</output_type>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  </xacro:macro>
+
+</robot>
